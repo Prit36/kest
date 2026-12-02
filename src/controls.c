@@ -34,7 +34,7 @@ void kest_set_focus(cui_ctx *ui, cui_id id) { ui->focus = id; }
 cui_id kest_last_id(cui_ctx *ui) { return ui->last_id; }
 /* `id` took part in the previous frame's keyboard focus order. */
 bool kest_was_focusable(cui_ctx *ui, cui_id id) {
-    for (int i = 0; i < ui->prev_focus_count; i++) if (ui->prev_focus_order[i] == id) return true;
+    for (int i = 0; i < ui->prev_focus_count; i++) if (ui->prev_focus_order[i].id == id) return true;
     return false;
 }
 
@@ -414,8 +414,8 @@ int kest_tab_navigation(cui_ctx *ui, const char *const *keys, int count, int sel
         if (ui->popups[i].id == ui->current_layer) layer_z = ui->popups[i].z;
     for (int i = 0; i < ui->popup_count; i++)
         if (ui->popups[i].open && ui->popups[i].z > layer_z && ui->popups[i].id != suggest_popup) return selected;
-    if (ui->modal_layer && ui->modal_layer != ui->current_layer) return selected;
-    if (ui->prev_modal_layer && ui->prev_modal_layer != ui->current_layer) return selected;
+    if (ui->modal.id && ui->modal.id != ui->current_layer) return selected;
+    if (ui->prev_modal.id && ui->prev_modal.id != ui->current_layer) return selected;
     int focused = -1;
     for (int i = 0; i < count; i++) if (ui->focus == cui_make_id(ui, keys[i])) { focused = i; break; }
     if (focused < 0) return selected;
@@ -725,7 +725,7 @@ int kest_flat_input(cui_ctx *ui, const char *key, char *buf, size_t cap, const c
 }
 
 static bool table_keys_allowed(cui_ctx *ui) {
-    if (ui->prev_modal_layer && ui->prev_modal_layer != ui->current_layer) return false;
+    if (ui->prev_modal.id && ui->prev_modal.id != ui->current_layer) return false;
     int z = 0;
     for (int i = 0; i < ui->popup_count; i++) if (ui->popups[i].id == ui->current_layer) z = ui->popups[i].z;
     for (int i = 0; i < ui->popup_count; i++) if (ui->popups[i].open && ui->popups[i].z > z && ui->popups[i].id != suggest_popup) return false;
@@ -767,7 +767,10 @@ void kest_end_frame(cui_ctx *ui) {
     int count = ui->toast_count;
     float dt = ui->dt;
     if (table_open) ui->toast_count = 0;
-    else if (owners->toasts_paused) ui->dt = 0;
+    else if (owners->toasts_paused) {
+        ui->dt = 0;
+        for (int i = 0; i < ui->toast_count; i++) ui->toasts[i].last_tick = ui->time;
+    }
     cui_end_frame(ui);
     ui->dt = dt;
     if (table_open) ui->toast_count = count;
@@ -827,11 +830,11 @@ int kest_table_navigation(cui_ctx *ui, const unsigned *rows, int count) {
         /* Exit the cell sequence through native focus order, skipping the row's
            checkbox/actions. Those remain available by pointer and Alt+Down. */
         int at = -1, direction = target < 0 ? -1 : 1;
-        for (int i = 0; i < ui->prev_focus_count; i++) if (ui->prev_focus_order[i] == ui->focus) at = i;
+        for (int i = 0; i < ui->prev_focus_count; i++) if (ui->prev_focus_order[i].id == ui->focus) at = i;
         for (int step = 1; at >= 0 && step < ui->prev_focus_count; step++) {
             int i = (at + direction * step + ui->prev_focus_count) % ui->prev_focus_count;
-            if (ui->prev_modal_layer && ui->prev_focus_layers[i] != ui->prev_modal_layer) continue;
-            cui_id candidate = ui->prev_focus_order[i];
+            if (ui->prev_modal.id && ui->prev_focus_order[i].layer != ui->prev_modal.id) continue;
+            cui_id candidate = ui->prev_focus_order[i].id;
             bool owned = false;
             for (int r = 0; r < count && !owned; r++) {
                 cui_push_id_int(ui, (int)rows[r]);
@@ -855,7 +858,7 @@ static void close_header_popup(cui_ctx *ui, cui_id id, cui_id restore_focus) {
         bool topmost = true;
         for (int i = 0; i < ui->popup_count; ++i)
             if (ui->popups[i].open && ui->popups[i].z > popup->z) topmost = false;
-        if (ui->prev_modal_layer == id || (!ui->prev_modal_layer && topmost)) {
+        if (ui->prev_modal.id == id || (!ui->prev_modal.id && topmost)) {
             ui->focus = restore_focus; ui->focus_visible = true; ui->tab_owner = 0;
         }
         popup->open = false; popup->s.x = popup->s.v = 0;
@@ -900,11 +903,11 @@ int kest_response_header_navigation(cui_ctx *ui, int count) {
         /* Leave cell ownership before fields build again. Otherwise their
            native tab_owner would trap Tab at the table's first/last cell. */
         int at = -1, direction = target < 0 ? -1 : 1;
-        for (int i = 0; i < ui->prev_focus_count; ++i) if (ui->prev_focus_order[i] == ui->focus) at = i;
+        for (int i = 0; i < ui->prev_focus_count; ++i) if (ui->prev_focus_order[i].id == ui->focus) at = i;
         for (int step = 1; at >= 0 && step < ui->prev_focus_count; ++step) {
             int i = (at + direction * step + ui->prev_focus_count) % ui->prev_focus_count;
-            if (ui->prev_modal_layer && ui->prev_focus_layers[i] != ui->prev_modal_layer) continue;
-            ui->focus = ui->prev_focus_order[i]; ui->focus_visible = true;
+            if (ui->prev_modal.id && ui->prev_focus_order[i].layer != ui->prev_modal.id) continue;
+            ui->focus = ui->prev_focus_order[i].id; ui->focus_visible = true;
             ui->tab_owner = 0; ui->kpressed[CUI_KEY_TAB] = 0;
             break;
         }

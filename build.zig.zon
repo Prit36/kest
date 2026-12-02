@@ -1,12 +1,12 @@
 .{
     .name = .kest_cui,
-    .version = "0.0.3",
+    .version = "0.0.4",
     .fingerprint = 0x0f100764558b273f,
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .cui = .{
-            .url = "https://codeload.github.com/yappologistic/CUI/tar.gz/5a9c12b433d4501bc2f5632ead3a1cc05e5b1ee5",
-            .hash = "N-V-__8AAPzJcQIueZvO3tmqD98w4mPceW94y0mu1h3pKn2d",
+            .url = "https://codeload.github.com/yappologistic/CUI/tar.gz/f9597a30d3bba4f7ef3e0f918e31c28bdcd4d2a3",
+            .hash = "N-V-__8AAH1myQKF2iguCT2_giWh_XMGKc2EXQd8eEg8Q-eD",
         },
     },
     .paths = .{ "build.zig", "build.zig.zon", "src", "tests", "assets", "docs", "tools", "README.md", "LICENSE" },

@@ -1,7 +1,7 @@
 # CUI vendored modules
 
-These files are MIT-licensed modules from CUI 1.4.0 at the pinned commit
-`5a9c12b433d4501bc2f5632ead3a1cc05e5b1ee5`; the license is in `CUI-LICENSE`.
+These files are MIT-licensed modules from CUI 1.5.0 at the pinned commit
+`f9597a30d3bba4f7ef3e0f918e31c28bdcd4d2a3`; the license is in `CUI-LICENSE`.
 The build compiles them instead of the dependency's copies; the downloaded
 package cache is never modified.
 

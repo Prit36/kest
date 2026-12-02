@@ -445,7 +445,7 @@ int main(void) {
     CHECK(ui->focus == cui_make_id(ui, keys[1]) && ui->focus_visible);
     int tab_stops = 0;
     for (int i = 0; i < ui->focus_count; i++) for (int k = 0; k < 3; k++)
-        if (ui->focus_order[i] == cui_make_id(ui, keys[k])) tab_stops++;
+        if (ui->focus_order[i].id == cui_make_id(ui, keys[k])) tab_stops++;
     CHECK(tab_stops == 1);
     for (int i = 0; i < ui->node_count; i++) {
         cui_node *n = &ui->nodes[i];
@@ -472,9 +472,9 @@ int main(void) {
     kest_focus(ui, keys[0]);
     /* Dialogs are built after the workspace: previous-frame modal coverage
        must protect underlying tab focus before the dialog is built again. */
-    ui->prev_modal_layer = cui_make_id(ui, "dialog");
+    ui->prev_modal.id = cui_make_id(ui, "dialog");
     CHECK(kest_tab_navigation(ui, keys, 3, 0) == 0);
-    ui->prev_modal_layer = 0;
+    ui->prev_modal.id = 0;
     cui_id popup = cui_make_id(ui, "menu");
     cui__popup_set(ui, popup, true);
     CHECK(kest_tab_navigation(ui, keys, 3, 0) == 0);

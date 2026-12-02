@@ -324,7 +324,7 @@ bool kest_has_node(cui_ctx *ui, cui_id id) {
     return false;
 }
 int kest_editor_focus(cui_ctx *ui, cui_id id) {
-    if (ui->focus != id || ui->prev_modal_layer) return 0;
+    if (ui->focus != id || ui->prev_modal.id) return 0;
     for (int i = 0; i < ui->popup_count; ++i) if (ui->popups[i].open && ui->popups[i].id != kest_suggest_popup) return 0;
     return 1;
 }
@@ -345,7 +345,7 @@ float kest_editor_scroll(cui_ctx *ui, cui_id id) {
 }
 cui_vec2 kest_editor_scroll_axes(cui_ctx *ui, cui_id id) {
     cui_vec2 delta = {0};
-    if (ui->hot != id || ui->prev_modal_layer) return delta;
+    if (ui->hot != id || ui->prev_modal.id) return delta;
     for (int i = 0; i < ui->popup_count; ++i) if (ui->popups[i].open) return delta;
     delta.x = ui->scroll_dx;
     delta.y = ui->scroll_dy;
